@@ -4,7 +4,7 @@ A modern, responsive company website for showcasing catering services, menus, ga
 
 ## Live Demo
 
-- https://delhi-delight.vercel.app
+- https://delhiidelight.com
 
 ## What this site does
 
@@ -55,10 +55,3 @@ The site is deployed on Vercel. To update the live site, push changes to the rep
 
 Small fixes, content updates, and style improvements are welcome. Please open a PR against the main branch.
 
-## License
-
-No license specified. Add a `LICENSE` file to this repository if you want to make the project open source.
-
-## Contact
-
-Use the site's Contact page to send enquiries, or open an issue in this repo for project-related questions.
