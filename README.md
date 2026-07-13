@@ -1,6 +1,6 @@
 # Delhi Delight — Megha Caterers Website
 
-A modern, responsive company website for showcasing catering services, menus, gallery, and contact information. The live site is deployed on Vercel: https://delhi-delight.vercel.app
+A modern, responsive company website for showcasing catering services, menus, gallery, and contact information. The live site is deployed on Vercel: https://delhiidelight.com
 
 ## Live Demo
 
