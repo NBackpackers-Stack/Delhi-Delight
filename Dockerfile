@@ -12,18 +12,25 @@ RUN npm ci
 # Copy the rest of the application
 COPY . .
 
-# Build the Next.js static export
+# Build the Next.js application
 RUN npm run build
 
-# Serve stage
-FROM nginx:alpine
+# Production stage
+FROM node:22-alpine AS runner
 
-# Copy the static export from the builder stage
-# Next.js "output: 'export'" creates an "out" directory
-COPY --from=builder /app/out /usr/share/nginx/html
+WORKDIR /app
 
-# Expose port 80
-EXPOSE 80
+ENV NODE_ENV=production
 
-# Start Nginx
-CMD ["nginx", "-g", "daemon off;"]
+# Copy necessary files from builder
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/node_modules ./node_modules
+
+# Expose port 3000 (default Next.js port)
+EXPOSE 3000
+ENV PORT=3000
+
+# Start the Next.js server
+CMD ["npm", "start"]
