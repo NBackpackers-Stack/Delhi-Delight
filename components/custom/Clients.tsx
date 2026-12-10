@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { motion } from "framer-motion";
 
 const clients = [
@@ -10,7 +12,7 @@ const clients = [
     },
     {
         name: "Tech Institute of Delhi",
-        logo: "/holy_child_sonipat.png ",
+        logo: "/holy_child_sonipat.png",
         color: "bg-pink-100"
     },
     {
@@ -35,7 +37,7 @@ const clients = [
     },
     {
         name: "Science Research Center",
-        logo: "NIIMS-imag.jpg",
+        logo: "/NIIMS-imag.jpg",
         color: "bg-cyan-100"
     },
     {
@@ -113,10 +115,12 @@ export default function Clients() {
                         >
                             {/* Card Content */}
                             <div className="absolute inset-0 flex items-center justify-center p-6 bg-white">
-                                <img
+                                <Image
                                     src={client.logo}
                                     alt={client.name}
-                                    className="w-full h-full object-contain filter grayscale group-hover:grayscale-0 transition-all duration-500"
+                                    fill
+                                    sizes="(min-width: 768px) 25vw, 50vw"
+                                    className="object-contain p-6 filter grayscale group-hover:grayscale-0 transition-all duration-500"
                                 />
                             </div>
                         </motion.div>

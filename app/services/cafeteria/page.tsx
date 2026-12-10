@@ -96,6 +96,7 @@ export default function CafeteriaServicesPage() {
                                 src="/canteen-1.png"
                                 alt="Modern Indian Cafeteria Food Court"
                                 fill
+                                sizes="(min-width: 1024px) 50vw, 100vw"
                                 className="object-cover transition-transform duration-700 group-hover:scale-110"
                             />
                             {/* Floating "A Unit Of" Snippet */}
@@ -225,8 +226,8 @@ export default function CafeteriaServicesPage() {
                         </div>
                         <div className="flex items-center gap-3">
                             <Globe2 className="text-[#4ACF50] shrink-0" size={20} />
-                            <a href="http://www.delhidelight.in" target="_blank" rel="noopener noreferrer" className="text-[#1e1b4b] font-bold text-sm hover:underline hover:text-[#E91E63] transition-colors">
-                                www.delhidelight.in
+                            <a href="/contact" className="text-[#1e1b4b] font-bold text-sm hover:underline hover:text-[#E91E63] transition-colors">
+                                Request a catering proposal
                             </a>
                         </div>
                     </div>

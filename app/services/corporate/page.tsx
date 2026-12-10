@@ -127,6 +127,7 @@ export default function CorporateServicesPage() {
                                 src="/Corporate-1.png"
                                 alt="Professional Indian Corporate Catering Chef"
                                 fill
+                                sizes="(min-width: 1024px) 50vw, 100vw"
                                 className="object-cover transition-transform duration-700 group-hover:scale-110"
                             />
                         </div>

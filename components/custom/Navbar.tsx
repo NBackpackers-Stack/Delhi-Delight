@@ -2,8 +2,9 @@
 
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const navLinks = [
     { name: "Home", href: "/" },
@@ -19,6 +20,7 @@ export default function Navbar() {
     const [isScrollingDown, setIsScrollingDown] = useState(false);
     const [lastScrollY, setLastScrollY] = useState(0);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const menuButton = useRef<HTMLButtonElement>(null);
 
     useMotionValueEvent(scrollY, "change", (latest) => {
         const direction = latest > lastScrollY ? "down" : "up";
@@ -42,7 +44,15 @@ export default function Navbar() {
     });
 
     return (
-        <div className="fixed top-0 left-0 right-0 z-50 flex justify-center p-4 md:p-6 transition-all duration-300 pointer-events-none">
+        <div
+            className="fixed top-0 left-0 right-0 z-50 flex justify-center p-4 md:p-6 transition-all duration-300 pointer-events-none"
+            onKeyDown={(event) => {
+                if (event.key === "Escape" && mobileMenuOpen) {
+                    setMobileMenuOpen(false);
+                    menuButton.current?.focus();
+                }
+            }}
+        >
             <motion.nav
                 layout
                 initial={{ y: -100, opacity: 0 }}
@@ -99,9 +109,11 @@ export default function Navbar() {
                                 whileTap={{ scale: 0.9 }}
                                 className="bg-[#FFFFFF] p-2 rounded-xl text-[#1e1b4b] shadow-[2px_2px_0px_0px_#1e1b4b] border-2 border-[#1e1b4b] cursor-pointer shrink-0"
                             >
-                                <img
+                                <Image
                                     src="/logo.webp"
-                                    alt="Logo"
+                                    width={32}
+                                    height={32}
+                                    alt="Delhi Delight"
                                     className="w-8 h-8 object-contain"
                                 />
                             </motion.div>
@@ -139,8 +151,13 @@ export default function Navbar() {
 
                     {/* MOBILE MENU TOGGLE (Visible when not scrolling down or in mobile) */}
                     <AnimatePresence>
-                        {!isScrollingDown && (
+                        {(!isScrollingDown || mobileMenuOpen) && (
                             <motion.button
+                                ref={menuButton}
+                                type="button"
+                                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                                aria-expanded={mobileMenuOpen}
+                                aria-controls={mobileMenuOpen ? "mobile-navigation" : undefined}
                                 initial={{ opacity: 0, scale: 0.5, rotate: -45 }}
                                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                                 exit={{ opacity: 0, scale: 0.5, rotate: 45 }}
@@ -148,7 +165,7 @@ export default function Navbar() {
                                 whileTap={{ scale: 0.9 }}
                                 transition={{ type: "spring", stiffness: 500, damping: 15 }}
                                 className="md:hidden p-2 hover:bg-emerald-50 text-emerald-800 rounded-full transition-colors"
-                                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                                onClick={() => setMobileMenuOpen(open => !open)}
                             >
                                 {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
                             </motion.button>
@@ -180,19 +197,16 @@ export default function Navbar() {
                             }}
                             className="hidden md:block shrink-0 mr-4 md:mr-6 overflow-hidden whitespace-nowrap"
                         >
-                            <motion.button
+                            <motion.a
+                                href="https://wa.me/919811228623"
+                                target="_blank"
+                                rel="noopener noreferrer"
                                 whileHover={{ scale: 1.05, boxShadow: "4px 4px 0px 0px #1e1b4b" }}
                                 whileTap={{ scale: 0.95 }}
-                                className="bg-[#E91E63] text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-[#D81B60] transition-all font-mono border-2 border-[#1e1b4b] shadow-[2px_2px_0px_0px_#1e1b4b]"
+                                className="inline-block text-center bg-[#E91E63] text-white px-6 py-2.5 rounded-full text-sm font-bold hover:bg-[#D81B60] transition-all font-mono border-2 border-[#1e1b4b] shadow-[2px_2px_0px_0px_#1e1b4b]"
                             >
-                                <Link
-                                    href={`https://wa.me/${+919811228623}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    Get Started
-                                </Link>
-                            </motion.button>
+                                WhatsApp
+                            </motion.a>
                         </motion.div>
                     )}
                 </AnimatePresence>
@@ -202,6 +216,7 @@ export default function Navbar() {
             <AnimatePresence>
                 {mobileMenuOpen && (
                     <motion.div
+                        id="mobile-navigation"
                         initial={{ opacity: 0, y: -20, scale: 0.9, filter: "blur(10px)" }}
                         animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
                         exit={{ opacity: 0, y: -20, scale: 0.9, filter: "blur(10px)" }}
@@ -227,19 +242,16 @@ export default function Navbar() {
                             ))}
                         </div>
                         <div className="h-px bg-emerald-100 w-full" />
-                        <motion.button
+                        <motion.a
+                            href="https://wa.me/919811228623"
+                            target="_blank"
+                            rel="noopener noreferrer"
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
-                            className="w-full bg-[#4ACF50] text-[#1e1b4b] py-5 rounded-2xl font-black text-lg shadow-[4px_4px_0px_0px_#1e1b4b] border-2 border-[#1e1b4b] transition-all"
+                            className="inline-block text-center w-full bg-[#4ACF50] text-[#1e1b4b] py-5 rounded-2xl font-black text-lg shadow-[4px_4px_0px_0px_#1e1b4b] border-2 border-[#1e1b4b] transition-all"
                         >
-                            <Link
-                                href={`https://wa.me/${+919811228623}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                Get Started
-                            </Link>
-                        </motion.button>
+                            WhatsApp
+                        </motion.a>
                     </motion.div>
                 )}
             </AnimatePresence>

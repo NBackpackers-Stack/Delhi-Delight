@@ -8,9 +8,11 @@ import {
     MapPin,
     Phone,
     UtensilsCrossed,
-    Youtube
+    Youtube,
+    type LucideIcon
 } from "lucide-react";
 import Link from "next/link";
+import { contactEmail, contactPhone, contactPhoneDisplay } from "@/libs/contact";
 
 export default function Footer() {
     const currentYear = new Date().getFullYear();
@@ -40,10 +42,10 @@ export default function Footer() {
                             Crafting culinary masterpieces since 1998. We bring the authentic taste of tradition to your most cherished celebrations.
                         </p>
                         <div className="flex gap-4">
-                            <SocialIcon icon={Instagram} href="https://www.instagram.com/delhiidelight/" />
-                            <SocialIcon icon={Facebook} href="https://www.facebook.com/profile.php?id=61569249144461" />
-                            <SocialIcon icon={Youtube} href="https://www.youtube.com/@DelhiiDelight" />
-                            <SocialIcon icon={Linkedin} href="https://www.linkedin.com/in/delhi-delight-b47b63402/" />
+                            <SocialIcon icon={Instagram} label="Instagram" href="https://www.instagram.com/delhiidelight/" />
+                            <SocialIcon icon={Facebook} label="Facebook" href="https://www.facebook.com/profile.php?id=61569249144461" />
+                            <SocialIcon icon={Youtube} label="YouTube" href="https://www.youtube.com/@DelhiiDelight" />
+                            <SocialIcon icon={Linkedin} label="LinkedIn" href="https://www.linkedin.com/in/delhi-delight-b47b63402/" />
                         </div>
                     </div>
 
@@ -63,6 +65,7 @@ export default function Footer() {
                     <div>
                         <h4 className="text-zinc-950 font-bold text-lg mb-6">Services</h4>
                         <ul className="space-y-4">
+                            <FooterLink href="/services/cafeteria" label="School & College Canteens" />
                             <FooterLink href="/services/wedding" label="Wedding Catering" />
                             <FooterLink href="/services/corporate" label="Corporate Catering" />
                             <FooterLink href="/services/event" label="Private Events" />
@@ -85,13 +88,13 @@ export default function Footer() {
                                 <div className="p-2 rounded-full bg-white border border-emerald-100 group-hover:border-amber-500/50 group-hover:text-amber-600 transition-colors">
                                     <Phone size={16} />
                                 </div>
-                                <span className="text-sm">+91 9811332916</span>
+                                <a href={"tel:" + contactPhone} className="text-sm hover:underline">{contactPhoneDisplay}</a>
                             </li>
                             <li className="flex items-center gap-4 text-zinc-600 group">
                                 <div className="p-2 rounded-full bg-white border border-emerald-100 group-hover:border-amber-500/50 group-hover:text-amber-600 transition-colors">
                                     <Mail size={16} />
                                 </div>
-                                <span className="text-sm">contact@delhiidelight.com</span>
+                                <a href={"mailto:" + contactEmail} className="break-all text-sm hover:underline">{contactEmail}</a>
                             </li>
                         </ul>
                     </div>
@@ -103,8 +106,7 @@ export default function Footer() {
                         &copy; {currentYear} Delhi Delight Caterers. All rights reserved.
                     </p>
                     <div className="flex gap-8 text-sm text-[#1e1b4b]/60 font-bold">
-                        <Link href="#" className="hover:text-[#E91E63] transition-colors">Privacy Policy</Link>
-                        <Link href="#" className="hover:text-[#E91E63] transition-colors">Terms of Service</Link>
+                        <Link href="/contact#enquiry-privacy" className="hover:text-[#E91E63] transition-colors">Enquiry Privacy</Link>
                     </div>
                 </div>
             </div>
@@ -114,10 +116,11 @@ export default function Footer() {
 
 // Helper Components
 
-function SocialIcon({ icon: Icon, href }: { icon: any, href: string }) {
+function SocialIcon({ icon: Icon, href, label }: { icon: LucideIcon; href: string; label: string }) {
     return (
         <a
             href={href}
+            aria-label={label}
             className="w-10 h-10 rounded-full bg-white border-2 border-[#1e1b4b] flex items-center justify-center text-[#1e1b4b] hover:bg-[#4ACF50] hover:text-[#1e1b4b] transition-all duration-300 shadow-[3px_3px_0px_0px_#1e1b4b] hover:shadow-[1px_1px_0px_0px_#1e1b4b] hover:translate-x-[2px] hover:translate-y-[2px]"
         >
             <Icon size={18} />

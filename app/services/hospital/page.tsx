@@ -78,6 +78,7 @@ export default function HospitalServicesPage() {
                                 src="/Hospital-1.png"
                                 alt="Modern Indian Hospital Catering Chef"
                                 fill
+                                sizes="(min-width: 1024px) 50vw, 100vw"
                                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                             />
 

@@ -131,6 +131,7 @@ export default function MessServicesPage() {
                                 src="/Hostel_mess.png"
                                 alt="Professional Chef Preparing Gourmet Salad"
                                 fill
+                                sizes="(min-width: 1024px) 50vw, 100vw"
                                 className="object-cover transition-transform duration-700 group-hover:scale-110"
                             />
                             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#1e1b4b] via-[#1e1b4b]/80 to-transparent p-8 translate-y-2 group-hover:translate-y-0 transition-transform">

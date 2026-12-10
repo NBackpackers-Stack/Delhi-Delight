@@ -2,6 +2,7 @@ import Footer from "@/components/custom/Footer";
 import Navbar from "@/components/custom/Navbar";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { siteName, siteUrl } from "@/libs/seo";
 import "./globals.css";
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,11 +15,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Delhi Delight",
-  description: "Delhi Delight ",
+  metadataBase: new URL(siteUrl),
+  title: siteName,
 };
-
-
 
 export default function RootLayout({
   children,

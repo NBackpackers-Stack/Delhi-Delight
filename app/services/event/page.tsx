@@ -125,6 +125,7 @@ export default function PrivateEventsPage() {
                                 src="/Private-1.png"
                                 alt="Lively Indian Private Party Catering with Live Chef"
                                 fill
+                                sizes="(min-width: 1024px) 50vw, 100vw"
                                 className="object-cover transition-transform duration-700 group-hover:scale-110"
                             />
 

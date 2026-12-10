@@ -10,40 +10,71 @@ import {
     Mail,
     MapPin,
     Phone,
-    Send
+    Send,
+    type LucideIcon
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type ReactNode } from "react";
+import { contactEmail, contactPhone, contactPhoneDisplay } from "@/libs/contact";
 
 export default function ContactPage() {
-    const [formState, setFormState] = useState({
-        name: "",
-        email: "",
-        phone: "",
-        eventType: "",
-        guests: "",
-        message: ""
-    });
+    const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
+    const [error, setError] = useState("");
+    const submitting = useRef(false);
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-        setFormState({
-            ...formState,
-            [e.target.name]: e.target.value
-        });
-    };
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (submitting.current) return;
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        // Handle form submission logic here
-        try {
-            const respone = await axios.post("https://formsubmit.co/ajax/contact@delhiidelight.com", formState)
-            console.log("response", respone.data);
+        const form = event.currentTarget;
+        const details = Object.fromEntries(
+            [...new FormData(form)].map(([key, value]) => [key, String(value).trim()])
+        );
 
-        } catch (error) {
-            console.log("error", error);
-
+        if (!details.name) {
+            setStatus("error");
+            setError("Please enter your name.");
+            form.querySelector<HTMLInputElement>("#enquiry-name")?.focus();
+            return;
         }
-        console.log("Form submitted:", formState);
-        alert("Thank you! We will get back to you shortly.");
+
+        if (!details.email && !details.phone) {
+            setStatus("error");
+            setError("Enter an email address or phone number so we can reply.");
+            form.querySelector<HTMLInputElement>("#enquiry-email")?.focus();
+            return;
+        }
+
+        if (details.phone && (
+            !/^\+?[\d\s().-]+$/.test(details.phone) || !/^\d{7,15}$/.test(details.phone.replace(/\D/g, ""))
+        )) {
+            setStatus("error");
+            setError("Enter a valid phone number with 7 to 15 digits.");
+            form.querySelector<HTMLInputElement>("#enquiry-phone")?.focus();
+            return;
+        }
+
+        submitting.current = true;
+        setStatus("sending");
+        setError("");
+
+        try {
+            const { data } = await axios.post<{ success?: boolean | string }>(
+                "https://formsubmit.co/ajax/" + contactEmail,
+                details,
+                { headers: { Accept: "application/json" }, timeout: 15000 }
+            );
+            if (data?.success !== true && data?.success !== "true") {
+                throw new Error("Enquiry was not accepted");
+            }
+
+            form.reset();
+            setStatus("success");
+        } catch {
+            setStatus("error");
+            setError("We couldn’t confirm your enquiry. Please try again or call us.");
+        } finally {
+            submitting.current = false;
+        }
     };
 
     return (
@@ -67,13 +98,11 @@ export default function ContactPage() {
                         Get In Touch
                     </span>
                     <h1 className="text-4xl md:text-7xl font-black text-[#1e1b4b] tracking-tighter mb-6 drop-shadow-sm">
-                        Let's Plan Your <br />
-                        <span className="text-[#4ACF50] text-shadow-sm">
-                            Royal Feast
-                        </span>
+                        Request a <br />
+                        <span className="text-[#4ACF50] text-shadow-sm">Catering Proposal</span>
                     </h1>
                     <p className="text-[#1e1b4b]/70 text-lg max-w-2xl mx-auto font-bold">
-                        Whether it's a wedding, corporate gala, or an intimate gathering, we are here to turn your vision into a delicious reality.
+                        Tell us what you need for your school, college, workplace, hospital or event in Delhi NCR.
                     </p>
                 </motion.div>
 
@@ -91,14 +120,13 @@ export default function ContactPage() {
                             <InfoCard
                                 icon={Phone}
                                 title="Call Us"
-                                content="+91 9811332916"
-                                subContent="+91 9811228623"
+                                content={<a href={"tel:" + contactPhone}>{contactPhoneDisplay}</a>}
+                                subContent={<a href="tel:+919811228623">+91 9811228623</a>}
                             />
                             <InfoCard
                                 icon={Mail}
                                 title="Email Us"
-                                content="contact@delhidelight.com"
-                                subContent="bookings@delhidelight.com"
+                                content={<a href={"mailto:" + contactEmail}>{contactEmail}</a>}
                             />
                             <InfoCard
                                 icon={MapPin}
@@ -118,9 +146,9 @@ export default function ContactPage() {
                         <div className="pt-8 border-t border-[#1e1b4b]/10">
                             <h3 className="text-[#1e1b4b] font-black mb-4">Follow Our Journey</h3>
                             <div className="flex gap-4">
-                                <SocialLink icon={Instagram} href="https://www.instagram.com/delhiidelight/" />
-                                <SocialLink icon={Facebook} href="https://www.facebook.com/profile.php?id=61569249144461" />
-                                <SocialLink icon={Linkedin} href="https://www.linkedin.com/in/delhi-delight-b47b63402/" />
+                                <SocialLink icon={Instagram} label="Instagram" href="https://www.instagram.com/delhiidelight/" />
+                                <SocialLink icon={Facebook} label="Facebook" href="https://www.facebook.com/profile.php?id=61569249144461" />
+                                <SocialLink icon={Linkedin} label="LinkedIn" href="https://www.linkedin.com/in/delhi-delight-b47b63402/" />
                             </div>
                         </div>
                     </motion.div>
@@ -132,90 +160,70 @@ export default function ContactPage() {
                         transition={{ duration: 0.8, delay: 0.4 }}
                         className="lg:col-span-3"
                     >
-                        <form onSubmit={handleSubmit} className="bg-white border-[3px] border-[#1e1b4b] p-8 md:p-10 rounded-[3rem] shadow-[12px_12px_0px_0px_#4ACF50] relative overflow-hidden">
+                        <form method="post" onSubmit={handleSubmit} aria-busy={status === "sending"} className="bg-white border-[3px] border-[#1e1b4b] p-8 md:p-10 rounded-[3rem] shadow-[12px_12px_0px_0px_#4ACF50] relative overflow-hidden">
                             <div className="absolute top-0 right-0 w-32 h-32 bg-[#FF9800]/20 rounded-full blur-[40px] pointer-events-none" />
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                <InputGroup
-                                    label="Your Name"
-                                    name="name"
-                                    type="text"
-                                    placeholder="John Doe"
-                                    value={formState.name}
-                                    onChange={handleChange}
-                                />
-                                <InputGroup
-                                    label="Email Address"
-                                    name="email"
-                                    type="email"
-                                    placeholder="john@example.com"
-                                    value={formState.email}
-                                    onChange={handleChange}
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                <InputGroup
-                                    label="Phone Number"
-                                    name="phone"
-                                    type="tel"
-                                    placeholder="+91 98765 00000"
-                                    value={formState.phone}
-                                    onChange={handleChange}
-                                />
-                                <div className="space-y-2">
-                                    <label className="text-sm font-black text-[#1e1b4b] ml-1 uppercase tracking-wide">Service you want</label>
-                                    <div className="relative">
-                                        <select
-                                            name="eventType"
-                                            value={formState.eventType}
-                                            onChange={handleChange}
-                                            className="w-full bg-white border-2 border-[#1e1b4b] rounded-xl px-4 py-3 text-[#1e1b4b] font-bold focus:outline-none focus:border-[#4ACF50] focus:ring-4 focus:ring-[#4ACF50]/20 transition-all appearance-none shadow-[4px_4px_0px_0px_#1e1b4b] focus:shadow-[2px_2px_0px_0px_#1e1b4b] focus:translate-x-[2px] focus:translate-y-[2px]"
-                                        >
-                                            <option value="" disabled>Select Event Type</option>
-                                            <option value="wedding">Wedding / Reception</option>
-                                            <option value="corporate">Corporate Event</option>
-                                            <option value="birthday">College/School Mess</option>
-                                            <option value="social">Hospital Mess</option>
-                                            <option value="other">Other</option>
-                                        </select>
-                                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-[#1e1b4b]">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-                                        </div>
-                                    </div>
+                            <fieldset disabled={status === "sending"} className="space-y-6">
+                                <div className="grid gap-6 md:grid-cols-2">
+                                    <InputGroup id="enquiry-name" name="name" label="Your name (required)" autoComplete="name" maxLength={120} required />
+                                    <InputGroup id="enquiry-organisation" name="organisation" label="Institution or business name" autoComplete="organization" maxLength={160} />
                                 </div>
-                            </div>
+                                <div className="grid gap-6 md:grid-cols-2" aria-describedby="reply-details">
+                                    <InputGroup id="enquiry-email" name="email" label="Email address" type="email" autoComplete="email" maxLength={254} />
+                                    <InputGroup id="enquiry-phone" name="phone" label="Phone number" type="tel" autoComplete="tel" maxLength={32} />
+                                </div>
+                                <p id="reply-details" className="text-sm text-[#1e1b4b]/80">Provide at least one way for us to reach you.</p>
 
-                            <div className="mb-6">
-                                <InputGroup
-                                    label="Approx. Guest Count"
-                                    name="guests"
-                                    type="number"
-                                    placeholder="e.g. 500"
-                                    value={formState.guests}
-                                    onChange={handleChange}
-                                />
-                            </div>
+                                <div className="grid gap-6 md:grid-cols-2">
+                                    <div className="space-y-2">
+                                        <label htmlFor="enquiry-service" className={labelClassName}>Service (required)</label>
+                                        <select id="enquiry-service" name="eventType" className={inputClassName} defaultValue="" required>
+                                            <option value="" disabled>Select a service</option>
+                                            <option>School or college cafeteria</option>
+                                            <option>Hostel or university mess</option>
+                                            <option>Corporate cafeteria</option>
+                                            <option>Hospital catering</option>
+                                            <option>Corporate event</option>
+                                            <option>Wedding or reception</option>
+                                            <option>Private event</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </div>
+                                    <InputGroup id="enquiry-location" name="location" label="Service location" autoComplete="off" maxLength={160} />
+                                    <InputGroup id="enquiry-volume" name="guests" label="Estimated meals per day or guests" type="number" min={1} step={1} />
+                                </div>
 
-                            <div className="mb-8">
-                                <label className="text-sm font-black text-[#1e1b4b] ml-1 mb-2 block uppercase tracking-wide">Any other details</label>
-                                <textarea
-                                    name="message"
-                                    value={formState.message}
-                                    onChange={handleChange}
-                                    rows={4}
-                                    className="w-full bg-white border-2 border-[#1e1b4b] rounded-xl px-4 py-3 text-[#1e1b4b] font-bold focus:outline-none focus:border-[#4ACF50] focus:ring-4 focus:ring-[#4ACF50]/20 transition-all resize-none placeholder:text-[#1e1b4b]/30 shadow-[4px_4px_0px_0px_#1e1b4b] focus:shadow-[2px_2px_0px_0px_#1e1b4b] focus:translate-x-[2px] focus:translate-y-[2px]"
-                                    placeholder="Any specific cuisines, dietary requirements, or special requests?"
-                                ></textarea>
-                            </div>
+                                <div className="space-y-2">
+                                    <label htmlFor="enquiry-message" className={labelClassName}>Any other details</label>
+                                    <textarea
+                                        id="enquiry-message"
+                                        name="message"
+                                        rows={4}
+                                        maxLength={3000}
+                                        className={inputClassName + " resize-y"}
+                                        placeholder="Service dates, frequency, dietary needs or any other details."
+                                    />
+                                </div>
 
-                            <motion.button
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
-                                type="submit"
-                                className="w-full bg-[#4ACF50] text-[#1e1b4b] font-black text-xl py-4 rounded-xl shadow-[6px_6px_0px_0px_#1e1b4b] border-2 border-[#1e1b4b] flex items-center justify-center gap-2 hover:translate-y-1 hover:shadow-[2px_2px_0px_0px_#1e1b4b] transition-all"
-                            >
-                                <Send size={24} strokeWidth={3} /> Send Inquiry
-                            </motion.button>
+                                <p id="enquiry-privacy" className="scroll-mt-28 text-sm text-[#1e1b4b]/80">
+                                    We use the details you provide to respond to your enquiry. This form sends those details through FormSubmit.
+                                </p>
+
+                                <motion.button
+                                    whileHover={{ scale: 1.02 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    type="submit"
+                                    className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#1e1b4b] bg-[#4ACF50] px-4 py-4 text-xl font-black text-[#1e1b4b] shadow-[6px_6px_0px_0px_#1e1b4b] transition-all hover:translate-y-1 hover:shadow-[2px_2px_0px_0px_#1e1b4b] disabled:opacity-60"
+                                >
+                                    <Send size={24} aria-hidden="true" />
+                                    {status === "sending" ? "Sending enquiry..." : "Send Enquiry"}
+                                </motion.button>
+                            </fieldset>
+
+                            {status === "error" && <p role="alert" className="mt-5 font-semibold text-red-800">{error}</p>}
+                            <p role="status" className={status === "success" ? "mt-5 font-semibold text-emerald-800" : "sr-only"}>
+                                {status === "success" && "Thank you. Your enquiry was submitted."}
+                                {status === "sending" && "Sending your enquiry."}
+                            </p>
                         </form>
                     </motion.div>
                 </div>
@@ -229,6 +237,7 @@ export default function ContactPage() {
                     className="mt-24 md:mt-32 rounded-[2.5rem] overflow-hidden border-[4px] border-[#1e1b4b] bg-white shadow-[12px_12px_0px_0px_#1e1b4b] h-[400px] relative transition-all duration-700"
                 >
                     <iframe
+                        title="Map of Delhi"
                         src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d224345.83923192776!2d77.0688975472578!3d28.52766649197906!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfd5b347eb62d%3A0x52c2b7494e204dce!2sNew%20Delhi%2C%20Delhi%2C%20India!5e0!3m2!1sen!2sus!4v1706692800000!5m2!1sen!2sus"
                         width="100%"
                         height="100%"
@@ -248,7 +257,7 @@ export default function ContactPage() {
 
 // SUB-COMPONENTS
 
-const InfoCard = ({ icon: Icon, title, content, subContent }: { icon: any, title: string, content: string, subContent?: string }) => (
+const InfoCard = ({ icon: Icon, title, content, subContent }: { icon: LucideIcon; title: string; content: ReactNode; subContent?: ReactNode }) => (
     <div className="flex items-start gap-4 group">
         <div className="w-14 h-14 rounded-2xl bg-white border-2 border-[#1e1b4b] flex items-center justify-center text-[#1e1b4b] group-hover:bg-[#4ACF50] group-hover:text-[#1e1b4b] transition-all duration-300 shadow-[4px_4px_0px_0px_#1e1b4b] shrink-0 group-hover:-translate-y-1">
             <Icon size={24} strokeWidth={2.5} />
@@ -261,25 +270,24 @@ const InfoCard = ({ icon: Icon, title, content, subContent }: { icon: any, title
     </div>
 );
 
-const SocialLink = ({ icon: Icon, href }: { icon: any, href: string }) => (
+const SocialLink = ({ icon: Icon, href, label }: { icon: LucideIcon; href: string; label: string }) => (
     <a
         href={href}
+        aria-label={label}
         className="w-12 h-12 rounded-full bg-white border-2 border-[#1e1b4b] flex items-center justify-center text-[#1e1b4b] hover:bg-[#E91E63] hover:text-white transition-all shadow-[4px_4px_0px_0px_#1e1b4b] hover:shadow-[2px_2px_0px_0px_#1e1b4b] hover:translate-x-[2px] hover:translate-y-[2px]"
     >
         <Icon size={20} strokeWidth={2.5} />
     </a>
 );
 
-const InputGroup = ({ label, name, type = "text", placeholder, value, onChange }: any) => (
-    <div className="space-y-2">
-        <label className="text-sm font-black text-[#1e1b4b] ml-1 uppercase tracking-wide">{label}</label>
-        <input
-            type={type}
-            name={name}
-            value={value}
-            onChange={onChange}
-            className="w-full bg-white border-2 border-[#1e1b4b] rounded-xl px-4 py-3 text-[#1e1b4b] font-bold focus:outline-none focus:border-[#4ACF50] focus:ring-4 focus:ring-[#4ACF50]/20 transition-all placeholder:text-[#1e1b4b]/30 shadow-[4px_4px_0px_0px_#1e1b4b] focus:shadow-[2px_2px_0px_0px_#1e1b4b] focus:translate-x-[2px] focus:translate-y-[2px]"
-            placeholder={placeholder}
-        />
-    </div>
-);
+const labelClassName = "ml-1 block text-sm font-black uppercase tracking-wide text-[#1e1b4b]";
+const inputClassName = "w-full rounded-xl border-2 border-[#1e1b4b] bg-white px-4 py-3 font-bold text-[#1e1b4b] shadow-[4px_4px_0px_0px_#1e1b4b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00703C]";
+
+function InputGroup({ label, id, ...input }: ComponentPropsWithoutRef<"input"> & { label: string; id: string }) {
+    return (
+        <div className="space-y-2">
+            <label htmlFor={id} className={labelClassName}>{label}</label>
+            <input id={id} className={inputClassName} {...input} />
+        </div>
+    );
+}
