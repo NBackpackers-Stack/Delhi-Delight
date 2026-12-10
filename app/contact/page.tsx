@@ -14,6 +14,7 @@ import {
     type LucideIcon
 } from "lucide-react";
 import { useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type ReactNode } from "react";
+import { trackAnalyticsEvent } from "@/libs/analytics";
 import { contactEmail, contactPhone, contactPhoneDisplay } from "@/libs/contact";
 
 export default function ContactPage() {
@@ -72,9 +73,12 @@ export default function ContactPage() {
         } catch {
             setStatus("error");
             setError("We couldn’t confirm your enquiry. Please try again or call us.");
+            return;
         } finally {
             submitting.current = false;
         }
+
+        trackAnalyticsEvent("generate_lead");
     };
 
     return (

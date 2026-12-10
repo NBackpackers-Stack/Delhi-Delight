@@ -12,6 +12,7 @@ import {
     type LucideIcon
 } from "lucide-react";
 import Link from "next/link";
+import AnalyticsPreferences from "./AnalyticsPreferences";
 import { contactEmail, contactPhone, contactPhoneDisplay } from "@/libs/contact";
 
 export default function Footer() {
@@ -107,6 +108,7 @@ export default function Footer() {
                     </p>
                     <div className="flex gap-8 text-sm text-[#1e1b4b]/60 font-bold">
                         <Link href="/contact#enquiry-privacy" className="hover:text-[#E91E63] transition-colors">Enquiry Privacy</Link>
+                        <AnalyticsPreferences />
                     </div>
                 </div>
             </div>
