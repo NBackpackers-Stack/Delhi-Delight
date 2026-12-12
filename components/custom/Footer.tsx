@@ -106,8 +106,8 @@ export default function Footer() {
                     <p className="text-[#1e1b4b]/60 text-sm font-bold">
                         &copy; {currentYear} Delhi Delight Caterers. All rights reserved.
                     </p>
-                    <div className="flex gap-8 text-sm text-[#1e1b4b]/60 font-bold">
-                        <Link href="/contact#enquiry-privacy" className="hover:text-[#E91E63] transition-colors">Enquiry Privacy</Link>
+                    <div className="flex flex-wrap items-start gap-x-8 gap-y-3 text-sm text-[#1e1b4b] font-bold">
+                        <Link href="/privacy" className="hover:text-[#E91E63] transition-colors">Privacy &amp; Cookies</Link>
                         <AnalyticsPreferences />
                     </div>
                 </div>

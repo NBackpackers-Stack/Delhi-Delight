@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
+    getAnalyticsMode,
     readAnalyticsPreference,
     saveAnalyticsPreference,
     subscribeToAnalyticsPreference,
     syncAnalyticsPreference,
     trackAnalyticsEvent,
+    type AnalyticsMode,
 } from "@/libs/analytics";
 
 export default function AnalyticsPreferences() {
@@ -15,13 +17,30 @@ export default function AnalyticsPreferences() {
         readAnalyticsPreference,
         () => undefined
     );
-    const [opened, setOpened] = useState(false);
-    const settingsButton = useRef<HTMLButtonElement>(null);
-    const visible = preference === null || opened;
+    const [mode, setMode] = useState<AnalyticsMode | null>(null);
 
     useEffect(() => {
-        if (preference !== undefined) syncAnalyticsPreference(preference);
-    }, [preference]);
+        const controller = new AbortController();
+        let active = true;
+        const timeout = window.setTimeout(() => controller.abort(), 3000);
+
+        void getAnalyticsMode(controller.signal).then(result => {
+            window.clearTimeout(timeout);
+            if (active) setMode(result);
+        });
+
+        return () => {
+            active = false;
+            window.clearTimeout(timeout);
+            controller.abort();
+        };
+    }, []);
+
+    useEffect(() => {
+        if (mode !== null && preference !== undefined) {
+            syncAnalyticsPreference(preference, mode);
+        }
+    }, [mode, preference]);
 
     useEffect(() => {
         function onContactClick(event: MouseEvent) {
@@ -35,44 +54,41 @@ export default function AnalyticsPreferences() {
         return () => document.removeEventListener("click", onContactClick, true);
     }, []);
 
-    function choose(choice: "granted" | "denied") {
-        saveAnalyticsPreference(choice);
-        setOpened(false);
-        if (opened) settingsButton.current?.focus();
-    }
+    const enabled = mode !== null && mode !== "blocked" && (
+        preference === "granted" || (preference === null && mode === "automatic")
+    );
 
     return (
-        <>
-            <button
-                ref={settingsButton}
-                type="button"
-                aria-expanded={visible}
-                aria-controls={visible ? "analytics-preferences" : undefined}
-                className="text-inherit hover:text-[#E91E63]"
-                onClick={() => setOpened(true)}
-            >
-                Analytics settings
-            </button>
-            {visible && (
-                <section
-                    id="analytics-preferences"
-                    aria-labelledby="analytics-preferences-title"
-                    className="fixed inset-x-4 bottom-4 z-[60] mx-auto max-w-lg rounded-2xl border border-[#1e1b4b] bg-white p-5 text-[#1e1b4b] shadow-xl"
-                >
-                    <h2 id="analytics-preferences-title" className="text-base font-black">Optional analytics</h2>
-                    <p className="mt-1 text-sm font-normal">
-                        Allow Google Analytics to measure visits and how people contact us. You can change your choice in the footer.
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                        <button type="button" onClick={() => choose("denied")} className="rounded-full border border-[#1e1b4b] px-4 py-2 text-sm font-bold">
-                            Decline analytics
+        <details id="analytics-settings" className="scroll-mt-28">
+            <summary className="cursor-pointer hover:text-[#E91E63]">Analytics settings</summary>
+            <div className="mt-2 max-w-xs space-y-3 text-[#1e1b4b]">
+                <p className="font-normal">Google Analytics measures page visits, enquiries and contact link clicks.</p>
+                <p role="status" className="font-normal">
+                    {mode === null ? "Checking your analytics settings." :
+                        mode === "blocked" ? "Analytics is off because your browser requests Global Privacy Control." :
+                        enabled ? "Analytics is on for this browser." : "Analytics is off for this browser."}
+                </p>
+                {mode !== null && mode !== "blocked" && (
+                    <div className="flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            className="rounded-full border border-[#1e1b4b] px-3 py-1"
+                            aria-pressed={!enabled}
+                            onClick={() => saveAnalyticsPreference("denied", mode)}
+                        >
+                            Turn off analytics
                         </button>
-                        <button type="button" onClick={() => choose("granted")} className="rounded-full border border-[#1e1b4b] bg-[#4ACF50] px-4 py-2 text-sm font-bold">
+                        <button
+                            type="button"
+                            className="rounded-full border border-[#1e1b4b] px-3 py-1"
+                            aria-pressed={enabled}
+                            onClick={() => saveAnalyticsPreference("granted", mode)}
+                        >
                             Allow analytics
                         </button>
                     </div>
-                </section>
-            )}
-        </>
+                )}
+            </div>
+        </details>
     );
 }

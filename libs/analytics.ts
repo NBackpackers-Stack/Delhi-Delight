@@ -1,6 +1,7 @@
 export const analyticsMeasurementId = "G-F39N4PSP0R";
 
 type Preference = "granted" | "denied" | null;
+export type AnalyticsMode = "opt-in" | "automatic" | "blocked";
 type AnalyticsEvent = "generate_lead" | "click_call" | "click_whatsapp";
 
 const preferenceKey = "delhi-delight-analytics";
@@ -42,9 +43,36 @@ export function subscribeToAnalyticsPreference(onChange: () => void) {
     };
 }
 
-export function syncAnalyticsPreference(preference: Preference) {
+export async function getAnalyticsMode(signal: AbortSignal): Promise<AnalyticsMode> {
+    if ((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl) {
+        return "blocked";
+    }
+
+    try {
+        const response = await fetch("/api/analytics-region", { cache: "no-store", signal });
+        if (response.ok) {
+            const { mode } = await response.json();
+            if (mode === "blocked") return mode;
+            if (mode === "automatic") {
+                // Default-on analytics needs a preference that can survive reloads.
+                const checkKey = preferenceKey + "-check";
+                window.localStorage.setItem(checkKey, "1");
+                window.localStorage.removeItem(checkKey);
+                return mode;
+            }
+        }
+    } catch {
+        // An unavailable region check must never start analytics automatically.
+    }
+
+    return "opt-in";
+}
+
+export function syncAnalyticsPreference(preference: Preference, mode: AnalyticsMode) {
     const browser = window as AnalyticsWindow;
-    const enabled = preference === "granted";
+    const enabled = mode !== "blocked" && (
+        preference === "granted" || (preference === null && mode === "automatic")
+    );
     browser[disabledKey] = !enabled;
     if (enabled === analyticsEnabled) return;
 
@@ -65,6 +93,7 @@ export function syncAnalyticsPreference(preference: Preference) {
     browser.gtag("consent", "update", consent);
     browser.gtag("js", new Date());
     browser.gtag("config", analyticsMeasurementId, {
+        send_page_view: true,
         allow_google_signals: false,
         allow_ad_personalization_signals: false,
     });
@@ -75,19 +104,19 @@ export function syncAnalyticsPreference(preference: Preference) {
     document.head.append(script);
 }
 
-export function saveAnalyticsPreference(preference: Exclude<Preference, null>) {
+export function saveAnalyticsPreference(preference: Exclude<Preference, null>, mode: AnalyticsMode) {
     sessionPreference = preference;
     try {
         window.localStorage.setItem(preferenceKey, preference);
     } catch {
         // Keep the choice for this page when storage is unavailable.
     }
-    syncAnalyticsPreference(preference);
+    syncAnalyticsPreference(preference, mode);
     window.dispatchEvent(new Event(preferenceChanged));
 }
 
 export function trackAnalyticsEvent(event: AnalyticsEvent) {
-    if (!analyticsEnabled || readAnalyticsPreference() !== "granted") return;
+    if (!analyticsEnabled || readAnalyticsPreference() === "denied") return;
     const browser = window as AnalyticsWindow;
     const params = event === "generate_lead" ? { form_id: "catering_enquiry" } : {};
     browser.gtag?.("event", event, { ...params, send_to: analyticsMeasurementId });
