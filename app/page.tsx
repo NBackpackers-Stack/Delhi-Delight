@@ -1,7 +1,11 @@
 import HomePage from "./HomePage";
 import { pageMetadata } from "@/libs/seo";
 
-export const metadata = pageMetadata("/", "Institutional Catering in Delhi NCR", "Explore catering for schools, colleges, hospitals and workplaces in Delhi NCR, including canteen, cafeteria and hostel mess services.");
+export const metadata = pageMetadata(
+    "/",
+    "College Hostel Mess Management in Delhi NCR",
+    "Delhi Delight provides college hostel mess management in Delhi NCR. Explore recurring meal service and request a proposal for your campus."
+);
 
 export default function Page() {
     return <HomePage />;

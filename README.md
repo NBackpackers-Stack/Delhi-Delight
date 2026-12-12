@@ -64,6 +64,8 @@ Configure these **server-side** environment variables on the actual hosting plat
 
 GA4’s existing tag sends the first page view when analytics starts. In the GA4 web stream, keep Enhanced Measurement enabled for page views, including page changes based on browser history, for Next.js navigation. Verify initial and subsequent page views in DebugView after deployment.
 
+Microsoft Clarity uses a separate session replay opt-in in the footer, including where GA4 can run automatically. In the Clarity project, go to Settings → Setup and turn off cookies by default to enable Consent Mode. After deployment, verify the site starts Clarity only after selecting session replay and sends an analytics grant with advertising denied.
+
 ## Contributing
 
 Small fixes, content updates, and style improvements are welcome. Please open a PR against the main branch.

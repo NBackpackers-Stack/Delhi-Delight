@@ -1,6 +1,5 @@
 "use client";
 
-import Clients from "@/components/custom/Clients";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -8,8 +7,6 @@ import {
   ChefHat,
   Coffee,
   GraduationCap,
-  Quote,
-  Star,
   Utensils
 } from "lucide-react";
 import Image, { type ImageLoaderProps } from "next/image";
@@ -36,63 +33,39 @@ const heroSlides = [
 
 const services = [
   {
-    title: "School Canteen Services",
-    href: "/services/cafeteria",
-    description: "Nutritious and delicious meals that kids love. We focus on hygiene, balance, and great taste.",
-    icon: <GraduationCap size={32} />,
-    color: "bg-cyan-500",
+    title: "College Hostel Mess Management",
+    href: "/services/Mess",
+    description: "Recurring meal service for college and university hostels. Discuss menus, meal schedules and staffing for your campus.",
+    icon: <Utensils size={32} />,
   },
   {
-    title: "College & University Mess",
-    href: "/services/Mess",
-    description: "Quality mess services for students, providing a 'home away from home' food experience.",
-    icon: <Utensils size={32} />,
-    color: "bg-emerald-500",
+    title: "School and College Canteens",
+    href: "/services/cafeteria",
+    description: "Explore daytime canteen and cafeteria services for schools and colleges.",
+    icon: <GraduationCap size={32} />,
   },
   {
     title: "Hospital Catering",
     href: "/services/hospital",
     description: "Meal services for patients, hospital staff and visitors.",
     icon: <Coffee size={32} />,
-    color: "bg-lime-500",
-  }
+  },
 ];
 
 const stories = [
   {
     id: 1,
-    title: "The Art of Authentic Indian Cooking",
-    excerpt: "Discover how we blend traditional spices with modern techniques to create unique flavors.",
+    title: "Indian Menu Ideas",
+    excerpt: "Browse dishes and presentation ideas in our food gallery.",
     image: "/chef-home.png",
-    date: "Jan 25, 2026",
+    href: "/gallery",
   },
   {
     id: 2,
-    title: "Excellence in Corporate Events",
-    excerpt: "A look behind the scenes of one of our biggest catering events for a Global Summit.",
+    title: "Corporate Event Catering",
+    excerpt: "Explore menus and meal service for workplace events.",
     image: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?q=80&w=2070&auto=format&fit=crop",
-    date: "Jan 18, 2026",
-  }
-];
-
-const testimonials = [
-  {
-    name: "Dr. Ananya Sharma",
-    role: "Director, MERI College",
-    text: "Delhi Delight has transformed our campus dining experience. The students are happy, and the quality is consistently high.",
-    rating: 5,
-  },
-  {
-    name: "Rajesh Malhotra",
-    role: "Event Planner",
-    text: "The professionalism of their staff and the presentation of food is unmatched. Highly recommended for weddings and corporate events.",
-    rating: 5,
-  },
-  {
-    name: "Sonia Verma",
-    role: "Hostel Manager",
-    text: "Reliable, hygienic, and extremely helpful. Their PG catering service is a lifesaver for our residents.",
-    rating: 4,
+    href: "/services/corporate",
   }
 ];
 
@@ -110,7 +83,7 @@ export default function Home() {
     <main className="min-h-screen bg-white overflow-x-hidden selection:bg-[#4ACF50] selection:text-white">
 
       {/* HERO SECTION WITH CAROUSEL */}
-      <section className="relative h-[95vh] w-full flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[95svh] w-full flex items-center justify-center overflow-hidden py-28">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentSlide}
@@ -140,22 +113,19 @@ export default function Home() {
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.5, duration: 0.8 }}
           >
-            <span className="inline-block px-6 py-2 rounded-full bg-[#4ACF50] text-[#1e1b4b] border-[3px] border-white text-sm font-black tracking-widest uppercase mb-6 shadow-[4px_4px_0px_0px_rgba(30,27,75,1)] transform -rotate-2">
-              Welcome to Delhi Delight
-            </span>
-            <h1 className="text-5xl md:text-8xl font-black text-white tracking-tighter mb-8 leading-[1.1]">
-              Institutional Catering <span className="text-[#4ACF50]">in Delhi NCR</span>
+            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-black text-white tracking-tighter mb-6 leading-[1.1]">
+              College Hostel Mess Management <span className="text-[#4ACF50]">in Delhi NCR</span>
             </h1>
-            <p className="text-xl md:text-2xl text-zinc-200 max-w-2xl mx-auto mb-10 font-medium">
-              Canteen, cafeteria and meal services for schools, colleges, workplaces and hospitals.
+            <p className="text-lg md:text-2xl text-zinc-200 max-w-2xl mx-auto mb-8 font-medium">
+              Recurring meal service for college and university hostels. Plan menus, meal timings and kitchen responsibilities around your campus.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
 
-              <Link href="/services" className="w-full sm:w-auto px-8 py-5 bg-white text-[#1e1b4b] rounded-full font-black text-lg shadow-[6px_6px_0px_0px_#E91E63] hover:translate-y-1 hover:shadow-[2px_2px_0px_0px_#E91E63] transition-all flex items-center justify-center gap-2 border-2 border-[#1e1b4b]">
-                Explore Services
+              <Link href="/services/Mess" className="w-full sm:w-auto px-8 py-5 bg-white text-[#1e1b4b] rounded-full font-black text-lg shadow-[6px_6px_0px_0px_#E91E63] hover:translate-y-1 hover:shadow-[2px_2px_0px_0px_#E91E63] transition-all flex items-center justify-center gap-2 border-2 border-[#1e1b4b]">
+                Explore Hostel Mess Services
               </Link>
               <Link href="/contact" className="w-full sm:w-auto rounded-full border-2 border-[#1e1b4b] bg-[#4ACF50] px-8 py-5 text-lg font-black text-[#1e1b4b] hover:bg-[#3eb544]">
-                Request a Proposal
+                Request a Mess Proposal
               </Link>
             </div>
           </motion.div>
@@ -183,9 +153,9 @@ export default function Home() {
         <div className="absolute top-40 right-10 w-40 h-40 bg-[#E91E63] rounded-full blur-3xl opacity-20 -z-10" />
 
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-black text-[#1e1b4b] tracking-tighter mb-4 transform -rotate-1">We Serve Excellence</h2>
+          <h2 className="text-4xl md:text-5xl font-black text-[#1e1b4b] tracking-tighter mb-4 transform -rotate-1">Campus and Institutional Catering</h2>
           <p className="text-lg text-[#1e1b4b]/70 max-w-2xl mx-auto font-bold">
-            From educational institutions to private residents, we provide catering solutions tailored to your specific needs.
+            Our main service is college hostel mess management. We also offer canteen and other institutional catering services.
           </p>
         </div>
 
@@ -220,9 +190,9 @@ export default function Home() {
         <div className="container mx-auto px-6 relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
             <div>
-              <h2 className="text-4xl md:text-6xl font-black tracking-tighter mb-4 text-white">Taste Stories</h2>
+              <h2 className="text-4xl md:text-6xl font-black tracking-tighter mb-4 text-white">Food and Event Catering</h2>
               <p className="text-[#4ACF50] text-lg max-w-xl font-bold">
-                Behind every great meal is a story of passion, tradition, and innovation. Read our latest journeys.
+                Browse food presentation ideas or explore catering for a corporate event.
               </p>
             </div>
             <Link href="/gallery" className="inline-flex items-center gap-3 px-8 py-4 bg-white text-[#1e1b4b] border-4 border-[#4ACF50] rounded-full font-black hover:bg-[#4ACF50] hover:text-[#1e1b4b] transition-colors shadow-[4px_4px_0px_0px_#4ACF50]">
@@ -248,11 +218,6 @@ export default function Home() {
                     sizes="(min-width: 1024px) 50vw, 100vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-110"
                   />
-                  <div className="absolute top-8 left-8">
-                    <span className="px-6 py-2 bg-[#4ACF50] text-[#1e1b4b] border-2 border-[#1e1b4b] rounded-full text-sm font-black shadow-[4px_4px_0px_0px_#1e1b4b]">
-                      {story.date}
-                    </span>
-                  </div>
                 </div>
                 <h3 className="text-3xl font-black mb-4 group-hover:text-[#4ACF50] transition-colors leading-tight">
                   {story.title}
@@ -260,61 +225,16 @@ export default function Home() {
                 <p className="text-gray-300 text-lg mb-6 max-w-2xl font-medium">
                   {story.excerpt}
                 </p>
-                <button className="text-[#4ACF50] font-black text-lg flex items-center gap-2 hover:translate-x-2 transition-transform">
-                  Read More <ArrowRight size={20} />
-                </button>
+                <Link href={story.href} className="text-[#4ACF50] font-black text-lg inline-flex items-center gap-2 hover:translate-x-2 transition-transform">
+                  Explore {story.title} <ArrowRight size={20} />
+                </Link>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* TESTIMONIALS SECTION */}
-      <section className="py-32 bg-[#fffbeb] overflow-hidden">
-        <div className="container mx-auto px-6 mb-20 text-center">
-          <h2 className="text-4xl md:text-5xl font-black text-[#1e1b4b] tracking-tighter mb-4">What Our Clients Say</h2>
-          <div className="w-24 h-3 bg-[#4ACF50] mx-auto rounded-full border-2 border-[#1e1b4b]" />
-        </div>
-
-        <div className="relative flex overflow-hidden">
-          {/* Infinite Marquee Effect */}
-          <div className="flex animate-marquee gap-8 py-10">
-            {[...testimonials, ...testimonials, ...testimonials].map((t, i) => (
-              <div
-                key={i}
-                className="w-[400px] flex-shrink-0 bg-white p-10 rounded-[48px] border-[3px] border-[#1e1b4b] shadow-[8px_8px_0px_0px_#4ACF50] relative group hover:-translate-y-2 transition-transform duration-300"
-              >
-                <div className="text-[#4ACF50] mb-8">
-                  <Quote size={48} fill="#4ACF50" />
-                </div>
-                <p className="text-xl font-bold text-[#1e1b4b] leading-relaxed mb-10">
-                  &ldquo;{t.text}&rdquo;
-                </p>
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-[#FF9800] rounded-full flex items-center justify-center font-black text-[#1e1b4b] text-xl border-2 border-[#1e1b4b]">
-                    {t.name.charAt(0)}
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-black text-[#1e1b4b]">{t.name}</h4>
-                    <p className="text-[#1e1b4b]/60 font-bold">{t.role}</p>
-                  </div>
-                </div>
-                <div className="flex gap-1 mt-6">
-                  {Array.from({ length: 5 }).map((_, starI) => (
-                    <Star
-                      key={starI}
-                      size={18}
-                      className={starI < t.rating ? "fill-[#FFC107] text-[#FFC107]" : "text-gray-300"}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* WHY CHOOSE US - EXTRA SECTION */}
+      {/* HOSTEL MESS PROPOSAL DETAILS */}
       <section className="py-24 bg-[#4ACF50] relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-white/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
         <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#1e1b4b]/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" />
@@ -323,14 +243,14 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
             <div>
               <h2 className="text-4xl md:text-7xl font-black text-[#1e1b4b] tracking-tighter mb-8 leading-none drop-shadow-sm">
-                Experience The <br /> Delhi Delight Difference
+                Plan your hostel mess proposal
               </h2>
               <div className="space-y-6">
                 {[
-                  "Punctual & Reliable Service Each Time",
-                  "Strict Adherence to Food Safety & Hygiene",
-                  "Customized Menus for Every Culture & Budget",
-                  "Passionate Team for providing best service"
+                  "College name and campus location",
+                  "Estimated residents and meals per day",
+                  "Meal schedule, dietary needs and campus facilities",
+                  "Target start date and tender requirements"
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-4 text-[#1e1b4b]">
                     <div className="bg-white p-1 rounded-full">
@@ -340,45 +260,39 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <Link href="/services" className="mt-12 inline-block bg-[#1e1b4b] text-white px-10 py-5 rounded-full font-black text-xl hover:scale-105 transition-transform shadow-[6px_6px_0px_0px_#ffffff] border-2 border-white">
-                See Our Services
+              <Link href="/contact" className="mt-12 inline-block bg-[#1e1b4b] text-white px-10 py-5 rounded-full font-black text-xl hover:scale-105 transition-transform shadow-[6px_6px_0px_0px_#ffffff] border-2 border-white">
+                Discuss Your Mess Requirements
               </Link>
             </div>
             <div className="relative">
               <div className="relative h-[600px] rounded-[64px] overflow-hidden shadow-[12px_12px_0px_0px_#1e1b4b] border-[4px] border-[#1e1b4b]">
                 <Image src="/delight-home.png" alt="Canteen dining area" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
               </div>
-              <div className="absolute -bottom-10 -left-10 bg-[#FF9800] p-8 rounded-[40px] text-[#1e1b4b] shadow-[8px_8px_0px_0px_#1e1b4b] border-[3px] border-[#1e1b4b] max-w-[280px]">
-                <div className="text-5xl font-black text-white mb-2 drop-shadow-md">15+</div>
-                <div className="text-xl font-bold">Years of Serving Joy & Quality Meals</div>
-              </div>
+
             </div>
           </div>
         </div>
       </section>
 
 
-      {/* CLIENTS SECTION */}
-      <Clients />
-
       {/* FOOTER CTA */}
       <section className="py-24 text-center">
         <div className="container mx-auto px-6">
-          <div className="bg-[#E91E63] rounded-[64px] p-20 relative overflow-hidden border-[4px] border-[#1e1b4b] shadow-[12px_12px_0px_0px_#4ACF50]">
+          <div className="bg-[#E91E63] rounded-[64px] p-8 sm:p-14 lg:p-20 relative overflow-hidden border-[4px] border-[#1e1b4b] shadow-[12px_12px_0px_0px_#4ACF50]">
             <div className="relative z-10">
               <div className="bg-white w-24 h-24 mx-auto rounded-full flex items-center justify-center mb-8 border-2 border-[#1e1b4b] shadow-[4px_4px_0px_0px_#1e1b4b]">
                 <ChefHat size={48} className="text-[#E91E63]" />
               </div>
-              <h2 className="text-4xl md:text-6xl font-black text-white tracking-tighter mb-6 drop-shadow-sm">Need catering for your institution or event?</h2>
+              <h2 className="text-4xl md:text-6xl font-black text-white tracking-tighter mb-6 drop-shadow-sm">Planning your next hostel mess contract?</h2>
 
               <p className="text-xl text-white/90 max-w-2xl mx-auto mb-12 font-bold">
-                Tell us about your location, service dates and meal requirements for a proposal.
+                Share your campus requirements with Delhi Delight so we can discuss the scope of service.
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
 
                 <Link href="/contact" className="bg-white text-[#1e1b4b] px-10 py-5 rounded-full font-black text-xl shadow-[6px_6px_0px_0px_#1e1b4b] hover:translate-y-1 hover:shadow-[2px_2px_0px_0px_#1e1b4b] transition-all w-full sm:w-auto border-2 border-[#1e1b4b]">
-                  Request a Proposal
+                  Request a Mess Proposal
                 </Link>
               </div>
             </div>
@@ -386,18 +300,6 @@ export default function Home() {
         </div>
       </section>
 
-      <style jsx global>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-        .animate-marquee {
-          animation: marquee 40s linear infinite;
-        }
-        .animate-marquee:hover {
-          animation-play-state: paused;
-        }
-      `}</style>
     </main>
   );
 }

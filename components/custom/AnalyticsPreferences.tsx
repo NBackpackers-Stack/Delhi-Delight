@@ -11,11 +11,23 @@ import {
     type AnalyticsMode,
 } from "@/libs/analytics";
 
+import {
+    readClarityPreference,
+    saveClarityPreference,
+    subscribeToClarityPreference,
+    syncClarityConsent,
+} from "@/libs/clarity";
+
 export default function AnalyticsPreferences() {
     const preference = useSyncExternalStore(
         subscribeToAnalyticsPreference,
         readAnalyticsPreference,
         () => undefined
+    );
+    const clarityAllowed = useSyncExternalStore(
+        subscribeToClarityPreference,
+        readClarityPreference,
+        () => false
     );
     const [mode, setMode] = useState<AnalyticsMode | null>(null);
 
@@ -41,6 +53,10 @@ export default function AnalyticsPreferences() {
             syncAnalyticsPreference(preference, mode);
         }
     }, [mode, preference]);
+
+    useEffect(() => {
+        if (mode !== null) syncClarityConsent(mode !== "blocked" && clarityAllowed);
+    }, [mode, clarityAllowed]);
 
     useEffect(() => {
         function onContactClick(event: MouseEvent) {
@@ -88,6 +104,22 @@ export default function AnalyticsPreferences() {
                         </button>
                     </div>
                 )}
+                <fieldset className="space-y-2 border-t border-[#1e1b4b]/20 pt-3">
+                    <legend className="pr-2">Session replay</legend>
+                    <p className="font-normal">Microsoft Clarity records page interactions such as clicks and scrolling to help us improve the site.</p>
+                    <label className="flex items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={mode !== null && mode !== "blocked" && clarityAllowed}
+                            disabled={mode === null || mode === "blocked"}
+                            onChange={event => saveClarityPreference(event.currentTarget.checked)}
+                        />
+                        Allow Microsoft Clarity session replay
+                    </label>
+                    {mode !== null && mode !== "blocked" && clarityAllowed && (
+                        <p className="text-xs font-normal">Turning off session replay reloads this page.</p>
+                    )}
+                </fieldset>
             </div>
         </details>
     );

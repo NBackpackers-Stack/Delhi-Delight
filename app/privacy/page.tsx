@@ -5,7 +5,7 @@ import { pageMetadata } from "@/libs/seo";
 export const metadata = pageMetadata(
     "/privacy",
     "Privacy and Cookies",
-    "How Delhi Delight uses enquiry information, Google Analytics, and browser storage, and how to manage your analytics choice."
+    "How Delhi Delight uses enquiry information, analytics, session replay and browser storage, and how to manage your choices."
 );
 
 export default function PrivacyPage() {
@@ -39,6 +39,18 @@ export default function PrivacyPage() {
                         your choice. Turning analytics off stops future collection on this site. You can remove cookies already
                         stored using your browser settings.
                         Learn more about <Link className="underline" href="https://policies.google.com/technologies/partner-sites">how Google uses data from websites</Link>.
+                    </p>
+                </section>
+                <section>
+                    <h2 className="text-xl font-black">Microsoft Clarity session replay</h2>
+                    <p className="mt-2">
+                        If you allow session replay, Microsoft Clarity creates recordings and heatmaps from interactions such as clicks
+                        and scrolling. It may set <code>_clck</code> and <code>_clsk</code> cookies. The enquiry form is masked in recordings.
+                    </p>
+                    <p className="mt-2">
+                        Use Analytics settings in the footer to turn session replay on or off. Turning it off reloads the page to
+                        stop the recorder. Global Privacy Control keeps session replay off.
+                        See the <Link className="underline" href="https://www.microsoft.com/privacy/privacystatement">Microsoft Privacy Statement</Link>.
                     </p>
                 </section>
                 <section>

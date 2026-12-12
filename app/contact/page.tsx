@@ -17,7 +17,10 @@ import { useRef, useState, type ComponentPropsWithoutRef, type FormEvent, type R
 import { trackAnalyticsEvent } from "@/libs/analytics";
 import { contactEmail, contactPhone, contactPhoneDisplay } from "@/libs/contact";
 
+const hostelMessService = "College hostel mess management";
+
 export default function ContactPage() {
+    const [service, setService] = useState("");
     const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
     const [error, setError] = useState("");
     const submitting = useRef(false);
@@ -69,6 +72,7 @@ export default function ContactPage() {
             }
 
             form.reset();
+            setService("");
             setStatus("success");
         } catch {
             setStatus("error");
@@ -106,7 +110,7 @@ export default function ContactPage() {
                         <span className="text-[#4ACF50] text-shadow-sm">Catering Proposal</span>
                     </h1>
                     <p className="text-[#1e1b4b]/70 text-lg max-w-2xl mx-auto font-bold">
-                        Tell us what you need for your school, college, workplace, hospital or event in Delhi NCR.
+                        Planning college hostel mess service? Share your campus requirements for a proposal. You can also enquire about other catering services here.
                     </p>
                 </motion.div>
 
@@ -164,12 +168,12 @@ export default function ContactPage() {
                         transition={{ duration: 0.8, delay: 0.4 }}
                         className="lg:col-span-3"
                     >
-                        <form method="post" onSubmit={handleSubmit} aria-busy={status === "sending"} className="bg-white border-[3px] border-[#1e1b4b] p-8 md:p-10 rounded-[3rem] shadow-[12px_12px_0px_0px_#4ACF50] relative overflow-hidden">
+                        <form data-clarity-mask="True" method="post" onSubmit={handleSubmit} aria-busy={status === "sending"} className="bg-white border-[3px] border-[#1e1b4b] p-8 md:p-10 rounded-[3rem] shadow-[12px_12px_0px_0px_#4ACF50] relative overflow-hidden">
                             <div className="absolute top-0 right-0 w-32 h-32 bg-[#FF9800]/20 rounded-full blur-[40px] pointer-events-none" />
                             <fieldset disabled={status === "sending"} className="space-y-6">
                                 <div className="grid gap-6 md:grid-cols-2">
                                     <InputGroup id="enquiry-name" name="name" label="Your name (required)" autoComplete="name" maxLength={120} required />
-                                    <InputGroup id="enquiry-organisation" name="organisation" label="Institution or business name" autoComplete="organization" maxLength={160} />
+                                    <InputGroup id="enquiry-organisation" name="organisation" label="College, institution or business name" autoComplete="organization" maxLength={160} />
                                 </div>
                                 <div className="grid gap-6 md:grid-cols-2" aria-describedby="reply-details">
                                     <InputGroup id="enquiry-email" name="email" label="Email address" type="email" autoComplete="email" maxLength={254} />
@@ -180,10 +184,17 @@ export default function ContactPage() {
                                 <div className="grid gap-6 md:grid-cols-2">
                                     <div className="space-y-2">
                                         <label htmlFor="enquiry-service" className={labelClassName}>Service (required)</label>
-                                        <select id="enquiry-service" name="eventType" className={inputClassName} defaultValue="" required>
+                                        <select
+                                            id="enquiry-service"
+                                            name="eventType"
+                                            className={inputClassName}
+                                            value={service}
+                                            onChange={event => setService(event.currentTarget.value)}
+                                            required
+                                        >
                                             <option value="" disabled>Select a service</option>
+                                            <option value={hostelMessService}>{hostelMessService}</option>
                                             <option>School or college cafeteria</option>
-                                            <option>Hostel or university mess</option>
                                             <option>Corporate cafeteria</option>
                                             <option>Hospital catering</option>
                                             <option>Corporate event</option>
@@ -193,7 +204,30 @@ export default function ContactPage() {
                                         </select>
                                     </div>
                                     <InputGroup id="enquiry-location" name="location" label="Service location" autoComplete="off" maxLength={160} />
-                                    <InputGroup id="enquiry-volume" name="guests" label="Estimated meals per day or guests" type="number" min={1} step={1} />
+                                    {service === hostelMessService && (
+                                        <InputGroup
+                                            id="enquiry-residents"
+                                            name="estimatedResidents"
+                                            label="Estimated hostel residents"
+                                            type="number"
+                                            min={1}
+                                            step={1}
+                                        />
+                                    )}
+                                    <InputGroup
+                                        id="enquiry-volume"
+                                        name="guests"
+                                        label={service === hostelMessService ? "Estimated meals per day" : "Estimated meals per day or guests"}
+                                        type="number"
+                                        min={1}
+                                        step={1}
+                                    />
+                                    <InputGroup
+                                        id="enquiry-start-date"
+                                        name="startDate"
+                                        label="Intended start or event date (optional)"
+                                        type="date"
+                                    />
                                 </div>
 
                                 <div className="space-y-2">
@@ -204,7 +238,7 @@ export default function ContactPage() {
                                         rows={4}
                                         maxLength={3000}
                                         className={inputClassName + " resize-y"}
-                                        placeholder="Service dates, frequency, dietary needs or any other details."
+                                        placeholder="Meal schedule, dietary needs, kitchen facilities or tender requirements."
                                     />
                                 </div>
 
