@@ -12,6 +12,7 @@ import {
 import Image, { type ImageLoaderProps } from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Clients from "@/components/custom/Clients";
 
 function unsplashImage({ src, width }: ImageLoaderProps) {
   const url = new URL(src);
@@ -133,11 +134,11 @@ export default function Home() {
 
         {/* Carousel Indicators */}
         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex gap-3">
-          {heroSlides.map((_, i) => (
+          {heroSlides.map((slide, i) => (
             <button
-              key={i}
+              key={slide.image}
               type="button"
-              aria-label={"Show photo " + (i + 1)}
+              aria-label={`Show photo ${i + 1}`}
               aria-pressed={currentSlide === i}
               onClick={() => setCurrentSlide(i)}
               className={`h-3 transition-all duration-300 rounded-full border-2 border-white ${currentSlide === i ? "w-12 bg-[#4ACF50]" : "w-3 bg-white/50"}`}
@@ -162,7 +163,7 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {services.map((service, i) => (
             <motion.div
-              key={i}
+              key={service.href}
               whileHover={{ y: -10, rotate: i % 2 === 0 ? 1 : -1 }}
               className={`bg-white p-8 rounded-[40px] border-[3px] border-[#1e1b4b] shadow-[8px_8px_0px_0px_#1e1b4b] flex flex-col items-start text-left relative overflow-hidden group transition-all`}
             >
@@ -251,8 +252,8 @@ export default function Home() {
                   "Estimated residents and meals per day",
                   "Meal schedule, dietary needs and campus facilities",
                   "Target start date and tender requirements"
-                ].map((item, i) => (
-                  <div key={i} className="flex items-center gap-4 text-[#1e1b4b]">
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-4 text-[#1e1b4b]">
                     <div className="bg-white p-1 rounded-full">
                       <CheckCircle2 className="text-[#4ACF50]" size={24} />
                     </div>
@@ -274,6 +275,7 @@ export default function Home() {
         </div>
       </section>
 
+      <Clients />
 
       {/* FOOTER CTA */}
       <section className="py-24 text-center">

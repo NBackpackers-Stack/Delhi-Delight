@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
-
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 const clients = [
     {
@@ -95,7 +94,7 @@ export default function Clients() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                     {clients.map((client, index) => (
                         <motion.div
-                            key={index}
+                            key={client.logo}
                             initial={{ opacity: 0, scale: 0.9 }}
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true }}

@@ -1,5 +1,5 @@
-import HomePage from "./HomePage";
 import { pageMetadata } from "@/libs/seo";
+import HomePage from "./HomePage";
 
 export const metadata = pageMetadata(
     "/",
