@@ -55,7 +55,7 @@ const clients = [
         color: "bg-rose-100"
     },
     {
-        name: "Pt deen dayal upadhyay",
+        name: "Pt Deen Dayal Upadhyay",
         logo: "/deen_dayal.avif",
         color: "bg-rose-100"
     },

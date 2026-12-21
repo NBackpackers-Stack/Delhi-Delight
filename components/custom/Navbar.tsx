@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 
 const navLinks = [
@@ -12,9 +13,11 @@ const navLinks = [
     { name: "Services", href: "/services" },
     { name: "Contact", href: "/contact" },
     { name: "Gallery", href: "/gallery" },
+    { name: "Blogs", href: "/blogs" },
 ];
 
 export default function Navbar() {
+    const pathname = usePathname();
     const { scrollY } = useScroll();
     const [isScrolled, setIsScrolled] = useState(false);
     const [isScrollingDown, setIsScrollingDown] = useState(false);
@@ -54,13 +57,13 @@ export default function Navbar() {
             }}
         >
             <motion.nav
+                aria-label="Main navigation"
                 layout
                 initial={{ y: -100, opacity: 0 }}
                 animate={{
                     y: 0,
                     opacity: 1,
                     width: isScrollingDown ? "auto" : "100%",
-                    maxWidth: isScrollingDown ? "fit-content" : "1280px", // Changed from fixed px to fit-content/max match
                     height: isScrollingDown ? "52px" : "72px",
                     borderRadius: isScrollingDown ? "9999px" : "24px",
                     backgroundColor: isScrolled
@@ -78,7 +81,7 @@ export default function Navbar() {
                     damping: 30,
                     mass: 1,
                 }}
-                className="pointer-events-auto flex items-center justify-between px-1 md:px-2 overflow-hidden text-[#1e1b4b] border"
+                className="pointer-events-auto flex max-w-7xl items-center justify-between px-1 md:px-2 overflow-hidden text-[#1e1b4b] border"
             >
                 {/* LOGO SECTION */}
                 <AnimatePresence mode="popLayout">
@@ -117,7 +120,7 @@ export default function Navbar() {
                                     className="w-8 h-8 object-contain"
                                 />
                             </motion.div>
-                            <span className="text-xl font-black tracking-tighter text-[#00703C] hidden sm:block">
+                            <span className="text-xl font-black tracking-tighter text-[#00703C] hidden sm:max-md:block lg:block">
                                 DELHI <span className="text-[#4ACF50] text-shadow-sm">DELIGHT</span>
                             </span>
                         </motion.div>
@@ -127,7 +130,7 @@ export default function Navbar() {
                 {/* NAV LINKS (Always visible, but layout shifts) */}
                 <motion.div
                     layout
-                    className={`flex items-center h-full px-4 ${isScrollingDown ? 'justify-center mx-auto' : 'gap-2'}`}
+                    className={`flex items-center h-full px-3 lg:px-4 ${isScrollingDown ? 'justify-center mx-auto' : 'gap-2'}`}
                 >
                     <div className="hidden md:flex items-center gap-1">
                         {navLinks.map((link) => (
@@ -140,8 +143,8 @@ export default function Navbar() {
                             >
                                 <Link
                                     href={link.href}
-                                    className={`text-sm font-semibold transition-colors py-2 px-4 rounded-full hover:bg-emerald-50 hover:text-amber-600 ${isScrollingDown ? 'text-zinc-950' : 'text-zinc-900'
-                                        }`}
+                                    aria-current={pathname === link.href ? "page" : undefined}
+                                    className="block rounded-full px-2.5 py-2 text-sm font-semibold text-zinc-900 transition-colors hover:bg-emerald-50 hover:text-emerald-800 aria-[current=page]:bg-emerald-100 aria-[current=page]:text-emerald-900 lg:px-4"
                                 >
                                     {link.name}
                                 </Link>
@@ -149,28 +152,19 @@ export default function Navbar() {
                         ))}
                     </div>
 
-                    {/* MOBILE MENU TOGGLE (Visible when not scrolling down or in mobile) */}
-                    <AnimatePresence>
-                        {(!isScrollingDown || mobileMenuOpen) && (
-                            <motion.button
-                                ref={menuButton}
-                                type="button"
-                                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-                                aria-expanded={mobileMenuOpen}
-                                aria-controls={mobileMenuOpen ? "mobile-navigation" : undefined}
-                                initial={{ opacity: 0, scale: 0.5, rotate: -45 }}
-                                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                                exit={{ opacity: 0, scale: 0.5, rotate: 45 }}
-                                whileHover={{ scale: 1.1 }}
-                                whileTap={{ scale: 0.9 }}
-                                transition={{ type: "spring", stiffness: 500, damping: 15 }}
-                                className="md:hidden p-2 hover:bg-emerald-50 text-emerald-800 rounded-full transition-colors"
-                                onClick={() => setMobileMenuOpen(open => !open)}
-                            >
-                                {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-                            </motion.button>
-                        )}
-                    </AnimatePresence>
+                    <motion.button
+                        ref={menuButton}
+                        type="button"
+                        aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                        aria-expanded={mobileMenuOpen}
+                        aria-controls={mobileMenuOpen ? "mobile-navigation" : undefined}
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                        className="rounded-full p-2 text-emerald-800 transition-colors hover:bg-emerald-50 md:hidden"
+                        onClick={() => setMobileMenuOpen(open => !open)}
+                    >
+                        {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                    </motion.button>
                 </motion.div>
 
                 {/* GET STARTED BUTTON */}
@@ -195,7 +189,7 @@ export default function Navbar() {
                                 width: 0,
                                 transition: { duration: 0.2, ease: "easeInOut" }
                             }}
-                            className="hidden md:block shrink-0 mr-4 md:mr-6 overflow-hidden whitespace-nowrap"
+                            className="mr-3 hidden shrink-0 overflow-hidden whitespace-nowrap md:block lg:mr-6"
                         >
                             <motion.a
                                 href="https://wa.me/919811228623"
@@ -215,13 +209,14 @@ export default function Navbar() {
             {/* Mobile Menu Overlay */}
             <AnimatePresence>
                 {mobileMenuOpen && (
-                    <motion.div
+                    <motion.nav
                         id="mobile-navigation"
+                        aria-label="Mobile navigation"
                         initial={{ opacity: 0, y: -20, scale: 0.9, filter: "blur(10px)" }}
                         animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
                         exit={{ opacity: 0, y: -20, scale: 0.9, filter: "blur(10px)" }}
                         transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                        className="fixed top-24 left-4 right-4 bg-white/95 backdrop-blur-2xl border border-emerald-100 rounded-3xl p-8 shadow-2xl flex flex-col gap-6 md:hidden pointer-events-auto"
+                        className="pointer-events-auto fixed top-24 right-4 left-4 flex max-h-[calc(100dvh-7rem)] flex-col gap-5 overflow-y-auto rounded-3xl border border-emerald-100 bg-white/95 p-6 shadow-2xl backdrop-blur-2xl md:hidden"
                     >
                         <div className="flex flex-col gap-2">
                             {navLinks.map((link, i) => (
@@ -233,8 +228,9 @@ export default function Navbar() {
                                 >
                                     <Link
                                         href={link.href}
+                                        aria-current={pathname === link.href ? "page" : undefined}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className="text-2xl font-bold text-[#1e1b4b] hover:text-[#4ACF50] transition-colors py-2 block"
+                                        className="block rounded-xl px-3 py-2 text-xl font-bold text-[#1e1b4b] transition-colors hover:bg-emerald-50 hover:text-emerald-800 aria-[current=page]:bg-emerald-100 aria-[current=page]:text-emerald-900"
                                     >
                                         {link.name}
                                     </Link>
@@ -252,7 +248,7 @@ export default function Navbar() {
                         >
                             WhatsApp
                         </motion.a>
-                    </motion.div>
+                    </motion.nav>
                 )}
             </AnimatePresence>
         </div>

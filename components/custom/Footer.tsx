@@ -1,5 +1,3 @@
-"use client";
-
 import {
     Facebook,
     Instagram,
@@ -58,6 +56,7 @@ export default function Footer() {
                             <FooterLink href="/about" label="About Us" />
                             <FooterLink href="/services" label="Services" />
                             <FooterLink href="/gallery" label="Gallery" />
+                            <FooterLink href="/blogs" label="Blogs" />
                             <FooterLink href="/contact" label="Contact" />
                         </ul>
                     </div>
