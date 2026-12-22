@@ -1,3 +1,4 @@
+import BlogImage from "@/components/custom/BlogImage";
 import {
     type BlogPost,
     formatBlogDate,
@@ -10,11 +11,23 @@ import { pageMetadata } from "@/libs/seo";
 import { ArrowDown, ArrowLeft, ArrowUpRight, Calendar, User } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { createHash } from "node:crypto";
 import { cache } from "react";
 
 type BlogPageProps = { params: Promise<{ id: string }> };
 
 const loadBlog = cache(getBlogById);
+
+function withContentKeys<T>(items: readonly T[]) {
+    const occurrences = new Map<string, number>();
+
+    return items.map((item) => {
+        const signature = createHash("sha256").update(JSON.stringify(item)).digest("base64url");
+        const occurrence = (occurrences.get(signature) ?? 0) + 1;
+        occurrences.set(signature, occurrence);
+        return { item, key: `${signature}-${occurrence}` };
+    });
+}
 
 export const dynamic = "force-dynamic";
 
@@ -119,6 +132,13 @@ export default async function BlogPage({ params }: BlogPageProps) {
                     </div>
                 </header>
 
+                <BlogImage
+                    blog={blog}
+                    alt={blog.title}
+                    eager
+                    className="mt-8 h-[clamp(15rem,44vw,29rem)] rounded-[1.75rem]"
+                />
+
                 <div
                     className={
                         tocItems.length > 0
@@ -151,13 +171,13 @@ export default async function BlogPage({ params }: BlogPageProps) {
                     )}
 
                     <div className="max-w-[68ch] space-y-9">
-                        {blocks.map((block, index) => {
+                        {withContentKeys(blocks).map(({ item: block, key }) => {
                             if (block.type === "list") {
                                 return (
-                                    <ol key={`list-${index}`} className="space-y-6">
-                                        {block.items.map((item) => (
+                                    <ol key={key} className="space-y-6">
+                                        {withContentKeys(block.items).map(({ item, key: itemKey }) => (
                                             <li
-                                                key={`${index}-${item.number}`}
+                                                key={itemKey}
                                                 id={`point-${item.number}`}
                                                 className="scroll-mt-32 border-b border-[#d1dacb] pb-6 last:border-0 last:pb-0"
                                             >
@@ -185,7 +205,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
                             if (block.type === "conclusion") {
                                 return (
                                     <section
-                                        key={`conclusion-${index}`}
+                                        key={key}
                                         id="conclusion"
                                         className="scroll-mt-32 rounded-2xl border-l-4 border-[#00703C] bg-[#e9efe2] p-6 sm:p-7"
                                     >
@@ -199,13 +219,18 @@ export default async function BlogPage({ params }: BlogPageProps) {
 
                             return (
                                 <p
-                                    key={`p-${index}`}
+                                    key={key}
                                     className="text-lg leading-[1.8] whitespace-pre-line text-[#374a40]"
                                 >
                                     {block.text}
                                 </p>
                             );
                         })}
+                        <BlogImage
+                            blog={blog}
+                            variant="supporting"
+                            className="h-[clamp(13rem,46vw,23rem)] rounded-2xl"
+                        />
                     </div>
                 </div>
 

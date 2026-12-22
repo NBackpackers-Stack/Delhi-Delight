@@ -1,3 +1,4 @@
+import BlogImage from "@/components/custom/BlogImage";
 import {
     type BlogPost,
     formatBlogDate,
@@ -52,6 +53,11 @@ export default async function BlogsPage() {
                             href={`/blogs/blog/${featured.blog_id}`}
                             className="group grid overflow-hidden rounded-[1.75rem] bg-[#143e31] text-[#fffdf4] shadow-lg shadow-[#143e31]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00703C] md:grid-cols-[1.35fr_0.65fr]"
                         >
+                            <BlogImage
+                                blog={featured}
+                                eager
+                                className="h-[clamp(14rem,36vw,25rem)] md:col-span-2"
+                            />
                             <div className="flex flex-col items-start justify-center px-7 py-9 sm:p-10 lg:p-14">
                                 <p className="text-xs font-bold tracking-[0.16em] text-[#bae7a8] uppercase">
                                     {featured.category}
@@ -118,30 +124,33 @@ export default async function BlogsPage() {
                                     <article className="h-full">
                                         <Link
                                             href={`/blogs/blog/${blog.blog_id}`}
-                                            className="group flex h-full flex-col rounded-[1.5rem] border border-[#d1dacb] bg-[#fffef9] p-6 transition-shadow hover:shadow-lg hover:shadow-[#143e31]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00703C] lg:p-8"
+                                            className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[#d1dacb] bg-[#fffef9] transition-shadow hover:shadow-lg hover:shadow-[#143e31]/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#00703C]"
                                         >
-                                            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                                <p className="font-bold tracking-[0.14em] text-[#326445] uppercase">
-                                                    {blog.category}
+                                            <BlogImage blog={blog} className="h-48 sm:h-56 lg:h-64" />
+                                            <div className="flex flex-1 flex-col p-6 lg:p-8">
+                                                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                                    <p className="font-bold tracking-[0.14em] text-[#326445] uppercase">
+                                                        {blog.category}
+                                                    </p>
+                                                    <time dateTime={blog.date} className="text-[#465b51]">
+                                                        {formatBlogDate(blog.date)}
+                                                    </time>
+                                                </div>
+                                                <h3 className="mt-4 max-w-lg font-serif text-3xl leading-tight tracking-tight">
+                                                    {blog.title}
+                                                </h3>
+                                                <p className="mt-3 mb-7 leading-relaxed text-[#465b51]">
+                                                    {getBlogExcerpt(blog.content)}
                                                 </p>
-                                                <time dateTime={blog.date} className="text-[#465b51]">
-                                                    {formatBlogDate(blog.date)}
-                                                </time>
-                                            </div>
-                                            <h3 className="mt-4 max-w-lg font-serif text-3xl leading-tight tracking-tight">
-                                                {blog.title}
-                                            </h3>
-                                            <p className="mt-3 mb-7 leading-relaxed text-[#465b51]">
-                                                {getBlogExcerpt(blog.content)}
-                                            </p>
-                                            <div className="mt-auto flex items-center justify-between gap-4 border-t border-[#e2e8dc] pt-4 text-sm">
-                                                <span className="flex items-center gap-2 text-[#465b51]">
-                                                    <User aria-hidden="true" size={15} className="shrink-0" />
-                                                    {blog.author}
-                                                </span>
-                                                <span className="inline-flex items-center gap-1.5 font-bold text-[#236040] group-hover:underline">
-                                                    Read article <ArrowUpRight aria-hidden="true" size={17} />
-                                                </span>
+                                                <div className="mt-auto flex items-center justify-between gap-4 border-t border-[#e2e8dc] pt-4 text-sm">
+                                                    <span className="flex items-center gap-2 text-[#465b51]">
+                                                        <User aria-hidden="true" size={15} className="shrink-0" />
+                                                        {blog.author}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1.5 font-bold text-[#236040] group-hover:underline">
+                                                        Read article <ArrowUpRight aria-hidden="true" size={17} />
+                                                    </span>
+                                                </div>
                                             </div>
                                         </Link>
                                     </article>

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { cache } from "react";
 
 export type BlogPost = {
     blog_id: string;
@@ -7,6 +8,13 @@ export type BlogPost = {
     date: string;
     author: string;
     category: string;
+    hero_image: string | null;
+    helper_image: string | null;
+};
+
+type BlogApiPost = Omit<BlogPost, "hero_image" | "helper_image"> & {
+    hero_image?: unknown;
+    helper_image?: unknown;
 };
 
 export type BlogsResponse = {
@@ -39,18 +47,19 @@ function getBlogsClient() {
         throw new Error("BLOGS_API_URL environment variable is not configured.");
     }
 
-    return axios.create({
+    const client = axios.create({
         baseURL,
         timeout: REQUEST_TIMEOUT_MS,
         headers: { Accept: "application/json" },
     });
+    return { client, baseURL };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-function isBlogPost(value: unknown): value is BlogPost {
+function isBlogPost(value: unknown): value is BlogApiPost {
     if (!isRecord(value)) {
         return false;
     }
@@ -65,10 +74,31 @@ function isBlogPost(value: unknown): value is BlogPost {
     );
 }
 
-export async function getBlogs(): Promise<BlogPost[]> {
-    const { data } = await getBlogsClient().get<unknown>("");
-    console.log("data-------123123", data);
+function resolveImageUrl(value: unknown, baseURL: string): string | null {
+    if (typeof value !== "string" || !value.trim()) return null;
 
+    try {
+        const url = new URL(value.trim(), baseURL);
+        if ((url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) {
+            return url.href;
+        }
+    } catch {
+        return null;
+    }
+    return null;
+}
+
+function normalizeBlog(post: BlogApiPost, baseURL: string): BlogPost {
+    return {
+        ...post,
+        hero_image: resolveImageUrl(post.hero_image, baseURL),
+        helper_image: resolveImageUrl(post.helper_image, baseURL),
+    };
+}
+
+export const getBlogs = cache(async function getBlogs(): Promise<BlogPost[]> {
+    const { client, baseURL } = getBlogsClient();
+    const { data } = await client.get<unknown>("");
 
     if (
         !isRecord(data) ||
@@ -79,8 +109,8 @@ export async function getBlogs(): Promise<BlogPost[]> {
         throw new Error("Unexpected response format from blogs API.");
     }
 
-    return data.data;
-}
+    return data.data.map((post) => normalizeBlog(post, baseURL));
+});
 
 export async function getBlogById(id: string): Promise<BlogPost | null> {
     const trimmedId = id.trim();
@@ -89,13 +119,21 @@ export async function getBlogById(id: string): Promise<BlogPost | null> {
     }
 
     try {
-        const { data } = await getBlogsClient().get<unknown>("/" + encodeURIComponent(trimmedId));
+        const { client, baseURL } = getBlogsClient();
+        const { data, headers } = await client.get<unknown>("/" + encodeURIComponent(trimmedId));
 
-        if (!isRecord(data) || data.status !== "success" || !isBlogPost(data.data)) {
+        if (isRecord(data) && data.status === "success" && isBlogPost(data.data)) {
+            return normalizeBlog(data.data, baseURL);
+        }
+
+        // The Apps Script endpoint can serve an HTML page for unsupported detail paths.
+        const contentType = headers["content-type"];
+        if (typeof contentType !== "string" || !contentType.toLowerCase().startsWith("text/html")) {
             throw new Error("Unexpected response format from blogs API.");
         }
 
-        return data.data;
+        const blogs = await getBlogs();
+        return blogs.find((blog) => blog.blog_id === trimmedId) ?? null;
     } catch (error) {
         if (axios.isAxiosError(error) && error.response?.status === 404) {
             return null;
